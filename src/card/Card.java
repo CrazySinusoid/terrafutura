@@ -6,7 +6,7 @@ import card.effect.Effect;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class Card {
+public final class Card implements RewardTarget {
 
     private final List<Resource> resources;
     private final int pollutionSpaces;
