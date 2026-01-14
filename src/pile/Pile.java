@@ -9,12 +9,23 @@ import java.util.List;
 import java.util.Optional;
 
 public final class Pile {
+
     private final List<Card> visibleCards;
     private final Deque<Card> hiddenCards;
+    private final CardDrawStrategy drawStrategy;
 
-    public Pile(List<Card> visibleCards, List<Card> hiddenCards) {
+    public Pile(
+            List<Card> visibleCards,
+            List<Card> hiddenCards,
+            CardDrawStrategy drawStrategy
+    ) {
         this.visibleCards = new ArrayList<>(visibleCards);
         this.hiddenCards = new ArrayDeque<>(hiddenCards);
+        this.drawStrategy = drawStrategy;
+    }
+
+    public Pile(List<Card> visibleCards, List<Card> hiddenCards) {
+        this(visibleCards, hiddenCards, new DefaultCardDrawStrategy());
     }
 
     public Optional<Card> getCard(int index) {
@@ -26,18 +37,26 @@ public final class Pile {
 
     public Card takeCard(int index) {
         Card taken = visibleCards.remove(index - 1);
-        if (!hiddenCards.isEmpty()) {
-            visibleCards.add(hiddenCards.removeFirst());
-        }
+        refillVisible();
         return taken;
     }
 
     public void removeLastCard() {
         if (!visibleCards.isEmpty()) {
             visibleCards.remove(visibleCards.size() - 1);
-            if (!hiddenCards.isEmpty()) {
-                visibleCards.add(hiddenCards.removeFirst());
-            }
+            refillVisible();
+        }
+    }
+
+    private void refillVisible() {
+        if (hiddenCards.isEmpty()) {
+            return;
+        }
+        int index = drawStrategy.chooseIndex(hiddenCards.size());
+        Card chosen = hiddenCards.stream().skip(index).findFirst().orElse(null);
+        if (chosen != null) {
+            hiddenCards.remove(chosen);
+            visibleCards.add(chosen);
         }
     }
 
