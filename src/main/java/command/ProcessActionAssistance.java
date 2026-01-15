@@ -27,6 +27,7 @@ public final class ProcessActionAssistance {
         if (!card.hasAssistance()) {
             return false;
         }
+
         return true;
     }
 }

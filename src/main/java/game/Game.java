@@ -221,7 +221,6 @@ public final class Game implements TerraFuturaInterface {
         return true;
     }
 
-
     @Override
     public boolean selectScoring(int playerId, int cardId) {
         if (!isOnTurn(playerId)) {
@@ -233,7 +232,13 @@ public final class Game implements TerraFuturaInterface {
         if (currentScoring == null) {
             return false;
         }
+
         currentScoring.selectThisMethodAndCalculate();
+
+        observer.notifyAll(
+                Map.of(playerId, "SCORING_DONE")
+        );
+
         currentScoring = null;
         state = GameState.Finish;
         notifyState();

@@ -15,6 +15,7 @@ public final class Grid {
     private final Map<GridPosition, Integer> pollution = new HashMap<>();
     private final Set<GridPosition> activatedThisTurn = new HashSet<>();
     private List<GridPosition> activationPattern;
+    private GridPosition lastPlaced;
 
     public Optional<Card> getCard(GridPosition position) {
         return Optional.ofNullable(cards.get(position));
@@ -24,11 +25,29 @@ public final class Grid {
         if (cards.containsKey(position)) {
             return false;
         }
-        return Math.abs(position.x) <= 2 && Math.abs(position.y) <= 2;
+
+        if (cards.isEmpty()) {
+            return true;
+        }
+
+        int minX = position.x;
+        int maxX = position.x;
+        int minY = position.y;
+        int maxY = position.y;
+
+        for (GridPosition p : cards.keySet()) {
+            minX = Math.min(minX, p.x);
+            maxX = Math.max(maxX, p.x);
+            minY = Math.min(minY, p.y);
+            maxY = Math.max(maxY, p.y);
+        }
+
+        return (maxX - minX <= 2) && (maxY - minY <= 2);
     }
 
     public void putCard(GridPosition position, Card card) {
         cards.put(position, card);
+        lastPlaced = position;
     }
 
     public boolean canBeActivated(GridPosition position) {
@@ -38,10 +57,16 @@ public final class Grid {
         if (activatedThisTurn.contains(position)) {
             return false;
         }
-        if (activationPattern == null) {
+
+        if (activationPattern != null) {
+            return activationPattern.contains(position);
+        }
+
+        if (lastPlaced == null) {
             return true;
         }
-        return activationPattern.contains(position);
+
+        return position.x == lastPlaced.x || position.y == lastPlaced.y;
     }
 
     public void setActivated(GridPosition position) {
@@ -55,6 +80,7 @@ public final class Grid {
     public void endTurn() {
         activatedThisTurn.clear();
         activationPattern = null;
+        lastPlaced = null;
     }
 
     public void addPollution(GridPosition position) {
